@@ -10,7 +10,7 @@ Built with React 19, TypeScript, Vite, Tailwind CSS 4 and Lucide icons.
 | `npm install` | Install dependencies |
 | `npm run dev` | Local development server |
 | `npm run typecheck` | TypeScript validation only (`tsc --noEmit`) |
-| `npm run build` | Runs the TypeScript check first, then produces the production build in `dist/` |
+| `npm run build` | Runs the TypeScript check first, then produnpces the production build in `dist/` |
 | `npm run preview` | Serves the production build locally for a final check |
 
 ## Deploy on Vercel

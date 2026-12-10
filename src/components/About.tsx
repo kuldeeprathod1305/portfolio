@@ -193,7 +193,9 @@ export default function About() {
                   <span className="mono flex items-center gap-2 text-[0.44rem] text-paper-mute">
                     <Award className="h-3.5 w-3.5 text-flame" /> Certifications & learning
                   </span>
-                  <span className="mono text-[0.36rem] text-paper/55">{LEARNING.length} records</span>
+                  <span className="mono text-[0.36rem] text-paper/55">
+                    {LEARNING.filter((record) => record.group === "Certifications").length} certifications · {LEARNING.length} records
+                  </span>
                 </div>
 
                 <div className="mt-3 divide-y divide-line/80">

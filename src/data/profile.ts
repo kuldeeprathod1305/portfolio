@@ -15,7 +15,7 @@ export const IDENTITY = {
   handle: "@kuldeeprathod1305",
   avatar: "https://avatars.githubusercontent.com/u/229272127?s=200&v=4",
   // Add an email to enable Copy Email everywhere. Null keeps the honest fallback.
-  email: null as string | null,
+  email: "kuldeeprathod305@gmail.com" as string | null,
   linkedin: null as string | null,
   resumeUrl: "/resume.pdf",
   resumeReady: true,
@@ -44,7 +44,7 @@ export const HERO = {
 
 export const STATS = [
   { value: "09", label: "Projects shown", note: "honest statuses" },
-  { value: "13", label: "Learning records", note: "certifications, webinars & events" },
+  { value: "05", label: "Learning records", note: "3 certifications · 2 events" },
   { value: "7.70", label: "CGPA", note: "GTU · 2023–2027" },
   { value: "2027", label: "Graduating", note: "job-ready target" },
 ];
@@ -96,14 +96,6 @@ export const LEARNING: LearningRecord[] = [
   { title: "IBM AI Agents", issuer: "IBM", date: "Aug 2025", group: "Certifications" },
   { title: "GenAI Data Analytics Job Simulation", issuer: "Tata / Forage", date: "Aug 2025", group: "Certifications" },
   { title: "AWS Solutions Architecture Job Simulation", issuer: "AWS / Forage", date: "Dec 2024", group: "Certifications" },
-  { title: "Data Literacy & E-Commerce", issuer: "eMPI", date: "Jan 2026", score: "80%", group: "Certifications" },
-  { title: "Data Analytics", issuer: "TOPS Technologies", date: "Aug 2023", group: "Webinars" },
-  { title: "Full Stack Development", issuer: "TOPS Technologies", date: "Aug 2023", group: "Webinars" },
-  { title: "WordPress", issuer: "TOPS Technologies", date: "Sep 2023", group: "Webinars" },
-  { title: "PHP Web Application", issuer: "TOPS Technologies", date: "Sep 2023", group: "Webinars" },
-  { title: "IT Career Path", issuer: "TOPS Technologies", date: "Dec 2023", group: "Webinars" },
-  { title: "Matrix Magic", issuer: "SAL", date: "Feb 2024", group: "Participation" },
-  { title: "One Earth One Health Quiz", issuer: "Vivekananda Kendra", date: "Jun 2025", group: "Participation" },
   { title: "TIC TECH TOE", issuer: "2026", date: "2026", group: "Participation" },
   { title: "TARK SHASTRA", issuer: "2026", date: "2026", group: "Participation" },
 ];

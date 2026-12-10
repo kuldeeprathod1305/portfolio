@@ -61,8 +61,18 @@ export default function Footer() {
                   <ArrowUpRight className="h-3 w-3 opacity-0 transition-opacity group-hover:opacity-100" />
                 </a>
               </li>
-              <li className="text-[0.8rem] text-paper-dim">
-                {IDENTITY.email ?? "Email on request"}
+              <li>
+                {IDENTITY.email ? (
+                  <a
+                    href={`mailto:${IDENTITY.email}`}
+                    className="group inline-flex items-center gap-2 text-[0.8rem] text-paper-dim transition-colors hover:text-flame"
+                  >
+                    {IDENTITY.email}
+                    <ArrowUpRight className="h-3 w-3 opacity-0 transition-opacity group-hover:opacity-100" />
+                  </a>
+                ) : (
+                  <span className="text-[0.8rem] text-paper-dim">Email on request</span>
+                )}
               </li>
               <li>
                 <ResumeButton
