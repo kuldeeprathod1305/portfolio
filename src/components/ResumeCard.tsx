@@ -8,7 +8,7 @@ import { cx } from "./ui";
 type Tab = (typeof RESUME.tabs)[number];
 
 const TABS: readonly Tab[] = RESUME.tabs;
-const FEATURED = PROJECTS.slice(0, 3);
+const FEATURED = PROJECTS.filter((project) => project.status !== "Concept").slice(0, 3);
 const PANEL_ID = "resume-panel";
 
 const tabId = (tab: Tab) => `resume-tab-${tab.toLowerCase().replace(/[^a-z]+/g, "-")}`;

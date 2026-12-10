@@ -140,7 +140,7 @@ export const SKILL_GROUPS: SkillGroup[] = [
 export const SKILL_COUNT = SKILL_GROUPS.reduce((total, group) => total + group.items.length, 0);
 
 export const SKILL_NOTE =
-  "Everything listed here is part of my toolkit today — no pending rows, no percentages pretending to be science.";
+  "A mix of tools used in projects and topics in current study. Project statuses show how far each build has progressed.";
 
 export const RESUME = {
   filename: "resume.pdf",
@@ -161,9 +161,9 @@ export const INTERESTS = ["Formula 1", "Cricket", "Gaming", "Video editing", "Th
 export const CONNECT = {
   headline: "Let's connect",
   lede: "Looking for a first opportunity where I can contribute to real work, learn from code review and grow into backend and applied AI engineering.",
-  guestbookTitle: "Portfolio guestbook",
+  guestbookTitle: "Send a note",
   guestbookNote:
-    "A local demo guestbook: notes are saved in this browser only, not on a server. Feedback on the projects or the site is genuinely useful.",
+    "Your message will open as a draft in your email app, addressed directly to Kuldeep. Review it and press Send there.",
 };
 
 export const PROJECT_NOTE =

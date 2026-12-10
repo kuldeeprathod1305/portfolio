@@ -1,69 +1,24 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowUpRight, Check, Copy, MessageSquare, Send, Trash2, User } from "lucide-react";
+import { ArrowUpRight, Check, Copy, Mail, Send, User } from "lucide-react";
 import { CONNECT, IDENTITY } from "../data/profile";
 import { GithubIcon, Reveal, SectionLabel, cx, useIstTime } from "./ui";
 import ResumeButton from "./ResumeButton";
 
-type Note = { id: string; name: string; role: string; message: string; date: number };
 type FieldErrors = { name?: string; note?: string };
-type TimerKey = "sent" | "copied" | "confirm" | "copyFailed";
-
-const STORAGE_KEY = "kr-guestbook-v1";
-const MAX_NOTES = 40;
-
-function isNote(value: unknown): value is Note {
-  if (typeof value !== "object" || value === null) return false;
-  const v = value as Record<string, unknown>;
-  return (
-    typeof v.id === "string" &&
-    typeof v.name === "string" &&
-    typeof v.role === "string" &&
-    typeof v.message === "string" &&
-    typeof v.date === "number"
-  );
-}
-
-/** Reads saved notes, ignoring anything malformed so a bad value can never break the page. */
-function readNotes(): Note[] {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
-    const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.filter(isNote).slice(0, MAX_NOTES) : [];
-  } catch {
-    return [];
-  }
-}
-
-function formatDate(value: number) {
-  return new Intl.DateTimeFormat("en-IN", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(new Date(value));
-}
+type TimerKey = "copied" | "copyFailed";
 
 export default function Connect() {
   const time = useIstTime();
-  const [notes, setNotes] = useState<Note[]>(readNotes);
   const [name, setName] = useState("");
   const [role, setRole] = useState("");
   const [message, setMessage] = useState("");
   const [errors, setErrors] = useState<FieldErrors>({});
-  const [sent, setSent] = useState(false);
+  const [emailDraftOpened, setEmailDraftOpened] = useState(false);
   const [copied, setCopied] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
-  const [confirmClear, setConfirmClear] = useState(false);
   const nameRef = useRef<HTMLInputElement | null>(null);
   const noteRef = useRef<HTMLTextAreaElement | null>(null);
-  const timers = useRef<Record<TimerKey, number | undefined>>({
-    sent: undefined,
-    copied: undefined,
-    confirm: undefined,
-    copyFailed: undefined,
-  });
+  const timers = useRef<Record<TimerKey, number | undefined>>({ copied: undefined, copyFailed: undefined });
 
   const schedule = (key: TimerKey, fn: () => void, ms: number) => {
     window.clearTimeout(timers.current[key]);
@@ -73,20 +28,10 @@ export default function Connect() {
   useEffect(() => {
     const t = timers.current;
     return () => {
-      window.clearTimeout(t.sent);
       window.clearTimeout(t.copied);
-      window.clearTimeout(t.confirm);
       window.clearTimeout(t.copyFailed);
     };
   }, []);
-
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
-    } catch {
-      // Storage can be unavailable (private mode, quota). Notes still work for this visit.
-    }
-  }, [notes]);
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -105,31 +50,17 @@ export default function Connect() {
       return;
     }
 
-    const note: Note = {
-      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      name: cleanName.slice(0, 40),
-      role: role.trim().slice(0, 40),
-      message: cleanMessage.slice(0, 320),
-      date: Date.now(),
-    };
-    setNotes((prev) => [note, ...prev].slice(0, MAX_NOTES));
-    setName("");
-    setRole("");
-    setMessage("");
-    setSent(true);
-    schedule("sent", () => setSent(false), 3000);
-  };
-
-  // Two-step confirmation so a stray click cannot wipe the guestbook.
-  const requestClear = () => {
-    if (!confirmClear) {
-      setConfirmClear(true);
-      schedule("confirm", () => setConfirmClear(false), 4000);
+    if (!IDENTITY.email) {
+      setErrors({ note: "Email is unavailable. Please use GitHub to reach Kuldeep." });
       return;
     }
-    window.clearTimeout(timers.current.confirm);
-    setConfirmClear(false);
-    setNotes([]);
+
+    const body = [`Name: ${cleanName.slice(0, 40)}`];
+    if (role.trim()) body.push(`Context: ${role.trim().slice(0, 40)}`);
+    body.push("", cleanMessage.slice(0, 320));
+    const subject = `Portfolio message from ${cleanName.slice(0, 40)}`;
+    window.location.href = `mailto:${IDENTITY.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body.join("\n"))}`;
+    setEmailDraftOpened(true);
   };
 
   const copyEmail = async () => {
@@ -182,7 +113,7 @@ export default function Connect() {
                 className="group inline-flex items-center gap-5 rounded-full bg-paper px-5 py-3.5 text-[0.66rem] uppercase tracking-[0.14em] text-ink transition-colors hover:bg-flame hover:text-ink"
               >
                 <span className="flex items-center gap-2">
-                  <Send aria-hidden="true" className="h-3.5 w-3.5" /> Message on GitHub
+                  <GithubIcon className="h-3.5 w-3.5" /> View GitHub profile
                 </span>
                 <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
               </a>
@@ -270,31 +201,14 @@ export default function Connect() {
             </Reveal>
           </div>
 
-          {/* guestbook: a local, browser-only demo */}
+          {/* Email draft form */}
           <Reveal delay={120}>
             <div className="overflow-hidden rounded-2xl border border-line bg-ink-soft">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3.5 sm:px-5">
                 <h3 className="mono flex items-center gap-2 text-[0.5rem] text-paper">
-                  <MessageSquare aria-hidden="true" className="h-3.5 w-3.5 text-flame" /> {CONNECT.guestbookTitle}
+                  <Mail aria-hidden="true" className="h-3.5 w-3.5 text-flame" /> {CONNECT.guestbookTitle}
                 </h3>
-                <div className="flex items-center gap-2">
-                  {notes.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={requestClear}
-                      className={cx(
-                        "mono inline-flex items-center gap-1 text-[0.36rem] transition-colors",
-                        confirmClear ? "text-flame" : "text-paper/55 hover:text-flame",
-                      )}
-                    >
-                      <Trash2 aria-hidden="true" className="h-2.5 w-2.5" />
-                      {confirmClear ? "confirm clear" : "clear all"}
-                    </button>
-                  )}
-                  <span className="mono rounded-full border border-paper/15 px-2.5 py-1 text-[0.4rem] text-paper-mute">
-                    {notes.length.toString().padStart(2, "0")} {notes.length === 1 ? "note" : "notes"}
-                  </span>
-                </div>
+                <span className="mono rounded-full border border-paper/15 px-2.5 py-1 text-[0.4rem] text-paper-mute">Opens your email app</span>
               </div>
 
               <form onSubmit={submit} noValidate className="border-b border-line p-4 sm:p-5">
@@ -371,82 +285,18 @@ export default function Connect() {
                     <span id="gb-count" className="mono text-[0.38rem] text-paper/50">
                       {message.length} / 320
                     </span>
-                    <span role="status" aria-live="polite" className="mono flex items-center gap-1.5 text-[0.38rem] text-tick">
-                      {sent && (
-                        <>
-                          <Check aria-hidden="true" className="h-2.5 w-2.5" /> Note posted
-                        </>
-                      )}
+                    <span role="status" aria-live="polite" className="text-[0.72rem] leading-snug text-paper-mute">
+                      {emailDraftOpened ? "Review the draft and press Send in your email app." : "Nothing is sent or stored by this site."}
                     </span>
                   </div>
                   <button
                     type="submit"
-                    className={cx(
-                      "group inline-flex items-center gap-3 rounded-full px-4 py-2.5 mono text-[0.46rem] transition-colors",
-                      sent ? "bg-tick text-ink" : "bg-flame text-ink hover:bg-paper",
-                    )}
+                    className="group inline-flex items-center gap-3 rounded-full bg-flame px-4 py-2.5 mono text-[0.46rem] text-ink transition-colors hover:bg-paper"
                   >
-                    {sent ? <Check aria-hidden="true" className="h-3.5 w-3.5" /> : <Send aria-hidden="true" className="h-3.5 w-3.5" />}
-                    {sent ? "Posted" : "Post a note"}
+                    <Send aria-hidden="true" className="h-3.5 w-3.5" /> Open email draft
                   </button>
                 </div>
               </form>
-
-              <div className="max-h-[360px] overflow-y-auto">
-                {notes.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center gap-2 px-5 py-10 text-center">
-                    <span aria-hidden="true" className="grid h-10 w-10 place-items-center rounded-full border border-dashed border-paper/20 text-paper/50">
-                      <MessageSquare className="h-4 w-4" />
-                    </span>
-                    <p className="text-[0.84rem] text-paper">No notes yet.</p>
-                    <p className="max-w-[16rem] text-[0.72rem] leading-relaxed text-paper/55">
-                      Be the first to leave a comment. Feedback on the projects or the site is genuinely useful.
-                    </p>
-                  </div>
-                ) : (
-                  <ul aria-label="Guestbook notes">
-                    {notes.map((note) => (
-                      <li key={note.id} className="group border-b border-line px-4 py-3.5 last:border-0 sm:px-5">
-                        <div className="flex items-start gap-3">
-                          <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-line bg-ink font-display text-sm text-flame">
-                            {note.name.slice(0, 1).toUpperCase()}
-                          </span>
-                          <div className="min-w-0 flex-1">
-                            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                              <span className="text-[0.8rem] font-medium text-paper">{note.name}</span>
-                              {note.role && (
-                                <span className="mono rounded-full border border-line px-1.5 py-0.5 text-[0.34rem] text-paper/55">
-                                  {note.role}
-                                </span>
-                              )}
-                              <time dateTime={new Date(note.date).toISOString()} className="mono ml-auto text-[0.36rem] text-paper/50">
-                                {formatDate(note.date)}
-                              </time>
-                            </div>
-                            <p className="mt-1.5 whitespace-pre-wrap break-words text-[0.8rem] leading-relaxed text-paper-dim">
-                              {note.message}
-                            </p>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => setNotes((prev) => prev.filter((item) => item.id !== note.id))}
-                            aria-label={`Delete note from ${note.name}`}
-                            className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full border border-transparent text-paper/50 transition-colors hover:border-flame/40 hover:text-flame"
-                          >
-                            <Trash2 aria-hidden="true" className="h-3 w-3" />
-                          </button>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-
-              <div className="border-t border-line px-4 py-2.5">
-                <p className="mono text-[0.36rem] leading-relaxed text-paper/50">
-                  Local demo guestbook. Notes stay in this browser only. Reloading keeps them, but other devices won&apos;t see them.
-                </p>
-              </div>
             </div>
           </Reveal>
         </div>

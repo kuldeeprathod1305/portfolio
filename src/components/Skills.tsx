@@ -28,9 +28,9 @@ export default function Skills() {
             <div className="rounded-xl border border-line bg-ink px-5 py-4">
               <div className="flex items-baseline gap-2">
                 <span className="font-display text-4xl leading-none text-paper">{SKILL_COUNT}</span>
-                <span className="mono text-[0.42rem] text-tick">all active</span>
+                <span className="mono text-[0.42rem] text-tick">current toolkit</span>
               </div>
-              <p className="mono mt-1.5 text-[0.42rem] text-paper-mute">skills in practice · 06 areas</p>
+              <p className="mono mt-1.5 text-[0.42rem] text-paper-mute">skills · 06 areas</p>
             </div>
           </Reveal>
         </div>
@@ -69,7 +69,7 @@ export default function Skills() {
               <span className="grid h-5 w-5 place-items-center rounded-full bg-tick/15 text-tick">
                 <Check className="h-3 w-3" strokeWidth={3} />
               </span>
-              Nothing pending here — every skill listed is one I&apos;m actively working with.
+              Skills reflect project work and current study; depth varies by topic.
             </p>
             <span className="mono text-[0.42rem] text-paper/55">Always adding, never bluffing</span>
           </div>

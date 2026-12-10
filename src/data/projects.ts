@@ -16,7 +16,6 @@ export type Project = {
   featured?: boolean;
 };
 
-// Order matters: RACK AI, IPL and Emotion Recognition lead the page.
 export const PROJECTS: Project[] = [
   {
     index: "01",

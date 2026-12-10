@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-const INTRO_LINES = ["Kuldeep Rathod", "Python Developer", "ML Engineer", "AI Engineer"];
+const INTRO_LINES = ["Kuldeep Rathod", "Aspiring Python developer", "Backend engineering", "Applied AI"];
 const SCRAMBLE_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/<>[]{}";
 
 function longestCommonSubsequence(source: string, target: string) {
@@ -37,8 +37,10 @@ export default function IntroScreen({ onComplete }: { onComplete: () => void }) 
   const [stage, setStage] = useState(0);
   const [display, setDisplay] = useState("");
   const [exiting, setExiting] = useState(false);
+  const skipButtonRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
+    skipButtonRef.current?.focus({ preventScroll: true });
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     if (reduceMotion) {
@@ -83,22 +85,22 @@ export default function IntroScreen({ onComplete }: { onComplete: () => void }) 
       intervals.push(interval);
     };
 
-    scrambleTo("////////////////", INTRO_LINES[0], 650);
+    scrambleTo("////////////////", INTRO_LINES[0], 400);
 
-    const stageHoldTimes = [900, 1850, 2800];
+    const stageHoldTimes = [500, 950, 1400];
     INTRO_LINES.slice(1).forEach((line, index) => {
       const timer = window.setTimeout(() => {
         setStage(index + 1);
-        scrambleTo(INTRO_LINES[index], line, 650);
+        scrambleTo(INTRO_LINES[index], line, 400);
       }, stageHoldTimes[index]);
       timers.push(timer);
     });
 
-    timers.push(window.setTimeout(() => setExiting(true), 3450));
+    timers.push(window.setTimeout(() => setExiting(true), 1850));
     timers.push(window.setTimeout(() => {
       document.body.style.overflow = previousOverflow;
       onComplete();
-    }, 3900));
+    }, 2100));
 
     return () => {
       document.body.style.overflow = previousOverflow;
@@ -109,11 +111,26 @@ export default function IntroScreen({ onComplete }: { onComplete: () => void }) 
 
   return (
     <div
-      role="status"
-      aria-live="polite"
-      aria-label={INTRO_LINES[stage]}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Portfolio introduction"
+      onKeyDown={(event) => {
+        if (event.key === "Escape") onComplete();
+        if (event.key === "Tab") {
+          event.preventDefault();
+          skipButtonRef.current?.focus();
+        }
+      }}
       className={`intro-screen ${exiting ? "intro-screen--exit" : ""}`}
     >
+      <button
+        ref={skipButtonRef}
+        type="button"
+        onClick={onComplete}
+        className="absolute right-5 top-5 z-10 rounded-full border border-paper/30 px-4 py-2 text-[0.72rem] text-paper transition-colors hover:border-flame hover:text-flame sm:right-8 sm:top-8"
+      >
+        Skip intro
+      </button>
       <div aria-hidden="true" className="intro-counter">
         <span>{String(stage + 1).padStart(2, "0")}</span>
         <span className="intro-counter-line" />

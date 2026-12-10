@@ -83,7 +83,8 @@ function FeaturedCard({ project }: { project: Project }) {
           <div className="p-5 sm:p-7">
             <div className="flex flex-wrap items-center gap-2">
               <span className="mono flex items-center gap-2 rounded-full bg-flame px-2.5 py-1 text-[0.4rem] text-ink">
-                <span aria-hidden="true" className="h-1 w-1 rounded-full bg-ink" /> Flagship project
+                <span aria-hidden="true" className="h-1 w-1 rounded-full bg-ink" />
+                {project.status === "MVP" ? "MVP spotlight" : "Project spotlight"}
               </span>
               <StatusPill status={project.status} />
               <span className="mono ml-auto text-[0.42rem] text-paper/55">
@@ -233,7 +234,8 @@ function MiniCard({ project, delay }: { project: Project; delay: number }) {
 }
 
 export default function Projects() {
-  const [flagship, ...rest] = PROJECTS;
+  const featured = PROJECTS.find((project) => project.status === "MVP") ?? PROJECTS[0];
+  const rest = PROJECTS.filter((project) => project.name !== featured.name);
   const leads = rest.slice(0, 2);
   const others = rest.slice(2);
 
@@ -283,7 +285,7 @@ export default function Projects() {
         </Reveal>
 
         <div className="mt-3">
-          <FeaturedCard project={flagship} />
+          <FeaturedCard project={featured} />
         </div>
 
         <div className="mt-3 grid gap-3 lg:grid-cols-2">

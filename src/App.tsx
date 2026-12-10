@@ -9,10 +9,15 @@ import Footer from "./components/Footer";
 import { Cursor, Marquee, ScrollProgress } from "./components/ui";
 import { MARQUEE_WORDS } from "./data/profile";
 import IntroScreen from "./components/IntroScreen";
+import PortfolioChat from "./components/PortfolioChat";
 
 export default function App() {
   const [introVisible, setIntroVisible] = useState(true);
-  const completeIntro = useCallback(() => setIntroVisible(false), []);
+  const [chatOpen, setChatOpen] = useState(false);
+  const completeIntro = useCallback(() => {
+    setIntroVisible(false);
+    window.requestAnimationFrame(() => document.getElementById("main")?.focus({ preventScroll: true }));
+  }, []);
 
   return (
     <div className="relative min-h-screen bg-ink text-paper antialiased">
@@ -28,9 +33,9 @@ export default function App() {
       <div className="grain" aria-hidden="true" />
       <ScrollProgress />
       <Cursor />
-      <Nav />
+      <Nav onOpenChat={() => setChatOpen(true)} />
 
-      <main id="main">
+      <main id="main" tabIndex={-1}>
         <Hero />
         <Marquee words={MARQUEE_WORDS} />
         <About />
@@ -40,6 +45,7 @@ export default function App() {
       </main>
 
       <Footer />
+      <PortfolioChat open={chatOpen} onOpenChange={setChatOpen} />
     </div>
   );
 }

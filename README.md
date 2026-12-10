@@ -48,13 +48,19 @@ Each project uses one of four statuses. Keep them accurate:
 
 `public/resume.pdf` is a one-page PDF generated from the profile data. Replace it with your own file using the same name, and every download button keeps working. If you remove the file, set `resumeReady: false` in `profile.ts`. The buttons then open a "request the latest copy" dialog instead of a broken link.
 
+### Kuldeep's AI chat
+
+The floating chat answers common questions from the portfolio data without a backend. To enable AI answers grounded in the text extracted from `public/resume.pdf`, install the Python dependencies with `pip install -r requirements.txt`, copy `.env.example` to `.env`, and set your private `GROQ_API_KEY`. Run the API with `uvicorn backend.main:app --reload`; set `VITE_CHAT_API_URL` to `http://localhost:8000/chat` in the frontend environment and restart Vite. Never put the Groq key in a `VITE_` variable.
+
+For deployment, host the FastAPI service separately, set its `GROQ_API_KEY` and `CHAT_ALLOWED_ORIGINS` values, then set the frontend's `VITE_CHAT_API_URL` to the deployed `/chat` endpoint before building. The API reads the existing `public/resume.pdf`; the frontend has a portfolio-notes fallback if the AI service is unavailable.
+
 ### Social-share image
 
 `public/og-image.jpg` (1200×630) is used for link previews. Some platforms require an absolute URL, so change `og:image` and `twitter:image` in `index.html` to your full domain once it is known.
 
-### Guestbook
+### Contact note
 
-The guestbook in the Connect section is a local demo. Notes are stored in each visitor's browser (`localStorage`). They are not shared between visitors or devices. For shared comments, connect a backend or hosted form service in `src/components/Connect.tsx`.
+The note form in the Connect section opens a prefilled email draft addressed to Kuldeep. The visitor reviews and sends it from their own email app; the site does not store or send the message itself.
 
 ## Project structure
 

@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowUpRight, Menu, MessageCircle, X } from "lucide-react";
 import { IDENTITY, NAV } from "../data/profile";
 import { GithubIcon, cx } from "./ui";
 import ResumeButton from "./ResumeButton";
 
 const MENU_ID = "site-menu";
 
-export default function Nav() {
+export default function Nav({ onOpenChat }: { onOpenChat: () => void }) {
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState<string>(NAV[0].id);
   const [open, setOpen] = useState(false);
@@ -114,8 +114,18 @@ export default function Nav() {
             <ResumeButton
               variant="red"
               label="Résumé"
-              className="!gap-2 !px-3 !py-2.5 !text-[0.42rem] lg:!gap-3 lg:!px-4 lg:!text-[0.48rem]"
+              className="hidden !gap-2 !px-3 !py-2.5 !text-[0.42rem] sm:inline-flex lg:!gap-3 lg:!px-4 lg:!text-[0.48rem]"
             />
+
+            <button
+              type="button"
+              onClick={onOpenChat}
+              aria-label="Chat with Kuldeep's AI"
+              title="Chat with Kuldeep's AI"
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-paper/20 text-paper transition-colors hover:border-flame hover:text-flame"
+            >
+              <MessageCircle aria-hidden="true" className="h-4 w-4" />
+            </button>
 
             <a
               href={IDENTITY.github}
